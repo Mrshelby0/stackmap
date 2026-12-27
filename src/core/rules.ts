@@ -5,7 +5,7 @@ import { applyDefaults } from './parse'
 // To add a check, write one function and put it in the RULES list. Nothing else changes.
 type Rule = (stack: Stack) => Problem[]
 
-const isDataStore = (s: Service) => s.kind === 'database' || s.kind === 'cache' || s.kind === 'queue'
+export const isDataStore = (s: Service) => s.kind === 'database' || s.kind === 'cache' || s.kind === 'queue'
 const isLoopback = (ip?: string) => ip === 'localhost' || ip === '[::1]' || ip === '::1' || !!ip?.startsWith('127.')
 const isEveryInterface = (ip?: string) => !ip || ip === '0.0.0.0' || ip === '[::]' || ip === '::'
 
