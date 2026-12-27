@@ -12,7 +12,7 @@ const isEveryInterface = (ip?: string) => !ip || ip === '0.0.0.0' || ip === '[::
 const SECRET_NAME = /PASS(WORD|WD)?$|SECRET|TOKEN$|API_?KEY|PRIVATE_KEY/i
 const URL_WITH_PASSWORD = /:\/\/[^:/@\s]*:([^@/\s]+)@/
 
-function isSecretInFile(key: string, value: string): boolean {
+export function isSecretInFile(key: string, value: string): boolean {
   const literal = (v: string) => v !== '' && !v.includes('$')
   const passwordInUrl = URL_WITH_PASSWORD.exec(value)?.[1]
   if (passwordInUrl && literal(passwordInUrl)) return true

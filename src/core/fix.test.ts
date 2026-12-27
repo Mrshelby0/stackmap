@@ -27,18 +27,48 @@ describe('findEdits', () => {
     expect(findProblems(stackOf(fixed)).map((problem) => problem.rule)).not.toContain('exposed-data-store')
   })
 
-  it('changes exactly one line in the small web app', () => {
+  it('changes exactly two lines in the small web app', () => {
     const source = EXAMPLES[0].source
     const fixed = applyEdits(source, findEdits(source, stackOf(source)))
     const before = source.split('\n')
     const after = fixed.split('\n')
 
-    expect(after.filter((line, index) => line !== before[index])).toHaveLength(1)
+    expect(after.filter((line, index) => line !== before[index])).toHaveLength(2)
   })
 
   it('leaves an already loopback-bound port unchanged', () => {
     const source = 'services:\n  db:\n    image: postgres\n    ports: ["127.0.0.1:5432:5432"]'
 
     expect(applyEdits(source, findEdits(source, stackOf(source)))).toBe(source)
+  })
+
+  it('replaces privileged true with false and keeps its comment', () => {
+    const source = 'services:\n  app:\n    privileged: true # needed?'
+
+    expect(applyEdits(source, findEdits(source, stackOf(source)))).toBe(
+      'services:\n  app:\n    privileged: false # needed?',
+    )
+  })
+
+  it.each([
+    [
+      'services:\n  app:\n    environment:\n      DB_PASSWORD: admin123',
+      'services:\n  app:\n    environment:\n      DB_PASSWORD: "${DB_PASSWORD}"',
+    ],
+    [
+      'services:\n  app:\n    environment:\n      - DB_PASSWORD=admin123',
+      'services:\n  app:\n    environment:\n      - "DB_PASSWORD=${DB_PASSWORD}"',
+    ],
+  ])('replaces secrets in environment values', (source, expected) => {
+    expect(applyEdits(source, findEdits(source, stackOf(source)))).toBe(expected)
+  })
+
+  it('does not edit the Online shop DATABASE_URL', () => {
+    const source = EXAMPLES[2].source
+    const fixed = applyEdits(source, findEdits(source, stackOf(source)))
+    const line = source.split('\n').find((value) => value.includes('DATABASE_URL'))
+
+    expect(line).toBeDefined()
+    expect(fixed.split('\n').find((value) => value.includes('DATABASE_URL'))).toBe(line)
   })
 })
