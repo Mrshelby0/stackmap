@@ -1,4 +1,5 @@
 import type { PortMapping, Problem, Service, Severity, Stack } from './types'
+import { applyDefaults } from './parse'
 
 // A rule is just a function: Stack in, problems out.
 // To add a check, write one function and put it in the RULES list. Nothing else changes.
@@ -20,7 +21,7 @@ function isSecretInFile(key: string, value: string): boolean {
 
 const secretsInFile: Rule = ({ services }) =>
   services.flatMap((s) => {
-    const keys = Object.keys(s.environment).filter((key) => isSecretInFile(key, s.environment[key]))
+    const keys = Object.keys(s.environment).filter((key) => isSecretInFile(key, applyDefaults(s.environment[key])))
     if (keys.length === 0) return []
     return [{
       rule: 'secret-in-file',
@@ -136,7 +137,7 @@ const privilegedContainer: Rule = ({ services }) =>
     rule: 'privileged-container',
     severity: 'high',
     services: [s.name],
-    title: `${s.name} has unrestricted host access`,
+    title: `${s.name} runs in privileged mode`,
     why: 'Privileged mode gives the container broad access to the host, increasing the impact if it is compromised.',
     fix: `Remove privileged mode from ${s.name} and use cap_add to grant only the specific permission it needs.`,
   }))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXAMPLES } from '../examples'
 import { findImpact } from './impact'
-import { detectKind, parseCompose, readPort } from './parse'
+import { applyDefaults, detectKind, parseCompose, readPort } from './parse'
 import { findProblems } from './rules'
 
 const stackOf = (source: string) => {
@@ -64,6 +64,12 @@ describe('detectKind', () => {
   })
 })
 
+describe('applyDefaults', () => {
+  it('uses a fallback when one is provided', () => {
+    expect(applyDefaults('${PORT:-8000}')).toBe('8000')
+  })
+})
+
 describe('findProblems', () => {
   it('finds what is wrong in the small web app', () => {
     expect(rulesFor(EXAMPLES[0].source)).toEqual([
@@ -85,6 +91,15 @@ describe('findProblems', () => {
 
   it('never repeats a secret in its message', () => {
     expect(JSON.stringify(findProblems(stackOf(EXAMPLES[0].source)))).not.toContain('admin123')
+  })
+
+  it.each([
+    ['DB_PASSWORD', '${DB_PASSWORD:-changeme}', ['secret-in-file']],
+    ['DB_PASSWORD', '${DB_PASSWORD}', []],
+    ['DB_PASSWORD', '${DB_PASSWORD:-}', []],
+    ['DB_NAME', '${DB_NAME:-shop}', []],
+  ])('checks interpolated environment value %s=%s', (key, value, expected) => {
+    expect(rulesFor(`services:\n  app:\n    environment:\n      ${key}: "${value}"`)).toEqual(expected)
   })
 
   it('finds missing and circular dependencies', () => {

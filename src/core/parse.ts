@@ -105,7 +105,7 @@ function readEnvironment(value: unknown): Record<string, string> {
 }
 
 /** ${PORT:-8000} becomes 8000. A variable with no default is left as it is. */
-const applyDefaults = (text: string) => text.replace(/\$\{\w+:?-([^}]*)\}/g, '$1')
+export const applyDefaults = (text: string) => text.replace(/\$\{\w+:?-([^}]*)\}/g, '$1')
 
 function readRange(text: string): { from: number; to: number } | undefined {
   const match = /^(\d+)(?:-(\d+))?$/.exec(text)
