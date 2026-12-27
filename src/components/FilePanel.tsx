@@ -1,13 +1,14 @@
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { EXAMPLES } from '../examples'
 
 interface Props {
+  editor: RefObject<HTMLTextAreaElement | null>
   source: string
   error: { message: string; line?: number } | null
   onChange: (source: string) => void
 }
 
-export function FilePanel({ source, error, onChange }: Props) {
+export function FilePanel({ source, error, onChange, editor }: Props) {
   const picker = useRef<HTMLInputElement>(null)
 
   return (
@@ -44,6 +45,7 @@ export function FilePanel({ source, error, onChange }: Props) {
       </label>
 
       <textarea
+        ref={editor}
         value={source}
         onChange={(e) => onChange(e.target.value)}
         aria-label="Compose file text"

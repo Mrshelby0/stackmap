@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { FilePanel } from './components/FilePanel'
 import { InspectorPanel } from './components/InspectorPanel'
 import { StackCanvas } from './components/StackCanvas'
@@ -28,6 +29,7 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null)
   const [down, setDown] = useState<ReadonlySet<string>>(new Set())
   const [tab, setTab] = useState<Tab>('map')
+  const editor = useRef<HTMLTextAreaElement>(null)
   const isWide = useSyncExternalStore(watchWide, () => wide.matches)
 
   const problems = useMemo(() => findProblems(stack), [stack])
@@ -52,6 +54,19 @@ export default function App() {
     })
   }, [])
 
+  const goToLine = (line: number) => {
+    flushSync(() => setTab('file'))
+    const box = editor.current
+    if (!box) return
+
+    const rows = box.value.split('\n')
+    const start = rows.slice(0, line - 1).reduce((total, row) => total + row.length + 1, 0)
+    const end = start + (rows[line - 1]?.length ?? 0)
+    box.focus()
+    box.setSelectionRange(start, end)
+    box.scrollTop = (line - 1) * parseFloat(getComputedStyle(box).lineHeight)
+  }
+
   const onDrop = async (e: DragEvent) => {
     const file = e.dataTransfer.files[0]
     if (!file) return
@@ -72,7 +87,7 @@ export default function App() {
 
       <main className="grid min-h-0 flex-1 grid-cols-1 min-[1100px]:grid-cols-[320px_minmax(0,1fr)_360px]">
         <div className={`min-h-0 border-seam bg-dock min-[1100px]:border-r ${visible('file')}`}>
-          <FilePanel source={source} error={error} onChange={load} />
+          <FilePanel source={source} error={error} onChange={load} editor={editor} />
         </div>
         <div className={`relative min-h-0 ${visible('map')}`}>
           <StackCanvas
@@ -88,7 +103,7 @@ export default function App() {
         <div className={`min-h-0 border-seam bg-dock min-[1100px]:border-l ${visible('problems')}`}>
           <InspectorPanel
             stack={stack} problems={problems} selected={selected} down={down} impact={impact}
-            onSelect={setSelected} onRestartAll={() => setDown(new Set())}
+            onSelect={setSelected} onRestartAll={() => setDown(new Set())} onGoToLine={goToLine}
           />
         </div>
       </main>

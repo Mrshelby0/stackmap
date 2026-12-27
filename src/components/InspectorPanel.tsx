@@ -8,6 +8,7 @@ interface Props {
   impact: Map<string, string[]>
   onSelect: (name: string | null) => void
   onRestartAll: () => void
+  onGoToLine: (line: number) => void
 }
 
 const SEVERITY: Record<Severity, { label: string; color: string }> = {
@@ -16,9 +17,10 @@ const SEVERITY: Record<Severity, { label: string; color: string }> = {
   low: { label: 'Good to fix', color: 'text-mist' },
 }
 
-export function InspectorPanel({ stack, problems, selected, down, impact, onSelect, onRestartAll }: Props) {
+export function InspectorPanel({ stack, problems, selected, down, impact, onSelect, onRestartAll, onGoToLine }: Props) {
   const service = stack.services.find((s) => s.name === selected)
   const shown = service ? problems.filter((p) => p.services.includes(service.name)) : problems
+  const lineOf = (p: Problem) => stack.services.find((s) => s.name === p.services[0])?.line ?? 1
 
   return (
     <div className="flex h-full flex-col gap-6 overflow-y-auto p-4">
@@ -91,6 +93,9 @@ export function InspectorPanel({ stack, problems, selected, down, impact, onSele
               </button>
               <p className="mt-1 text-mist">{p.why}</p>
               <p className="mt-1.5">{p.fix}</p>
+              <button type="button" onClick={() => onGoToLine(lineOf(p))} className="mt-2 h-10 shrink-0 rounded-[3px] border border-seam px-3 font-medium hover:bg-raised">
+                Go to line {lineOf(p)}
+              </button>
             </li>
           ))}
         </ul>
