@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/style.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+
+/* A container port at night: dark harbour water, painted steel boxes. */
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-stencil: 'Barlow Condensed', 'Barlow', sans-serif;
+
+  --color-harbour: #12242d;
+  --color-dock: #1a313c;
+  --color-raised: #23404d;
+  --color-seam: #365766;
+  --color-foam: #eaf1f3;
+  --color-mist: #a9bec6;
+
+  --color-signal: #ff7a6b; /* down, high severity */
+  --color-caution: #f5b64c; /* at risk, medium severity */
+  --color-clear: #7fd1a6;
+}
+
+:root {
+  color-scheme: dark;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--color-harbour);
+  color: var(--color-foam);
+  font-family: var(--font-sans);
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--color-foam);
+  outline-offset: 2px;
+}
+
+/* One shipping container = one service. The ridges are the corrugated steel. */
+.container-box {
+  --paint: #5b6b75;
+  position: relative;
+  height: 100%;
+  border-radius: 3px;
+  border: 2px solid color-mix(in srgb, var(--paint), white 22%);
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 3px, transparent 3px 7px, rgb(255 255 255 / 0.07) 7px 9px, transparent 9px 13px),
+    var(--paint);
+  transition: background-color 0.35s, border-color 0.35s, box-shadow 0.35s, transform 0.35s;
+}
+.container-box[data-kind='app'] { --paint: #235f8f; }
+.container-box[data-kind='worker'] { --paint: #74467f; }
+.container-box[data-kind='database'] { --paint: #226b54; }
+.container-box[data-kind='cache'] { --paint: #1f6e79; }
+.container-box[data-kind='queue'] { --paint: #7c5a24; }
+.container-box[data-kind='proxy'] { --paint: #51616b; }
+
+.container-box[data-selected='true'] { box-shadow: 0 0 0 3px var(--color-harbour), 0 0 0 5px var(--color-foam); }
+.container-box[data-status='risk'] { border-color: var(--color-caution); box-shadow: 0 0 0 3px rgb(245 182 76 / 0.35); }
+.container-box[data-status='down'] {
+  --paint: #33272a;
+  border-color: var(--color-signal);
+  border-style: dashed;
+  transform: rotate(-1.5deg) translateY(4px);
+}
+.container-box[data-status='risk'][data-selected='true'],
+.container-box[data-status='down'][data-selected='true'] { box-shadow: 0 0 0 3px var(--color-harbour), 0 0 0 5px var(--color-foam); }
+
+/* React Flow follows the system theme unless told otherwise, which turned the map black in dark mode. */
+.react-flow { color-scheme: dark; --xy-background-color: transparent; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+.react-flow__edge-path { transition: stroke 0.35s; }
+.react-flow__controls { border: 1px solid var(--color-seam); border-radius: 3px; overflow: hidden; box-shadow: none; }
+.react-flow__controls-button { background: var(--color-dock); color: var(--color-foam); border-color: var(--color-seam); width: 36px; height: 36px; }
+.react-flow__controls-button:hover { background: var(--color-raised); }
+.react-flow__attribution { background: transparent; }
+.react-flow__attribution a { color: var(--color-mist); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
