@@ -71,6 +71,7 @@ function readService(name: string, body: Dict): Service {
     environment: readEnvironment(body.environment),
     volumes: asList(body.volumes).map((v) => (isDict(v) ? `${asText(v.source)}:${asText(v.target)}` : asText(v))),
     hasHealthcheck: isDict(healthcheck) && healthcheck.disable !== true,
+    privileged: body.privileged === true,
   }
 }
 

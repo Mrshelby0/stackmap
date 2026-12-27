@@ -97,8 +97,10 @@ describe('findProblems', () => {
     expect(rulesFor('services:\n  a: { ports: ["53:53"] }\n  b: { ports: ["53:53/udp"] }')).toEqual([])
   })
 
-  // Your first task: see LEARN.md
-  it.todo('warns when a service runs with privileged: true')
+  it('warns when a service runs with privileged: true', () => {
+    expect(rulesFor('services:\n  app: { privileged: true }')).toEqual(['privileged-container'])
+    expect(rulesFor('services:\n  app: { privileged: false }')).toEqual([])
+  })
 })
 
 describe('findImpact', () => {

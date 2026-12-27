@@ -131,6 +131,16 @@ const dataNotKept: Rule = ({ services }) =>
     fix: `Add a named volume to ${s.name}, mounted where the image stores its data.`,
   }))
 
+const privilegedContainer: Rule = ({ services }) =>
+  services.filter((s) => s.privileged).map((s) => ({
+    rule: 'privileged-container',
+    severity: 'high',
+    services: [s.name],
+    title: `${s.name} has unrestricted host access`,
+    why: 'Privileged mode gives the container broad access to the host, increasing the impact if it is compromised.',
+    fix: `Remove privileged mode from ${s.name} and use cap_add to grant only the specific permission it needs.`,
+  }))
+
 const unpinnedImage: Rule = ({ services }) =>
   services.flatMap((s) => {
     if (!s.image || s.builds || s.image.includes('$') || s.image.includes('@')) return []
@@ -155,6 +165,7 @@ const RULES: Rule[] = [
   circularDependency,
   notWaitingForReady,
   dataNotKept,
+  privilegedContainer,
   unpinnedImage,
 ]
 

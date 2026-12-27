@@ -24,6 +24,7 @@ export interface Service {
   environment: Record<string, string>
   volumes: string[]
   hasHealthcheck: boolean
+  privileged: boolean
 }
 
 /** `from` needs `to`. */
