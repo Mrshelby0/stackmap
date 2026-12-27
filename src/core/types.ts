@@ -16,6 +16,7 @@ export interface PortMapping {
 
 export interface Service {
   name: string
+  line: number
   kind: ServiceKind
   image?: string
   builds: boolean

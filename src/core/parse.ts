@@ -1,4 +1,4 @@
-import { LineCounter, parseDocument } from 'yaml'
+import { isMap, isScalar, LineCounter, parseDocument } from 'yaml'
 import type { Link, ParseResult, PortMapping, Service, ServiceKind } from './types'
 
 // YAML is untyped: a user can write anything. So everything starts as `unknown`
@@ -33,9 +33,20 @@ export function parseCompose(source: string): ParseResult {
     return { ok: false, message: 'No services found. A compose file needs a "services:" section with at least one service in it.' }
   }
 
+  const serviceLines = new Map<string, number>()
+  const servicesNode = doc.get('services', true)
+  if (isMap(servicesNode)) {
+    for (const item of servicesNode.items) {
+      const key = item.key
+      if (isScalar(key) && key.range) {
+        serviceLines.set(asText(key.value), lineCounter.linePos(key.range[0]).line)
+      }
+    }
+  }
+
   const entries = Object.entries(root.services).map(([name, body]) => [name, isDict(body) ? body : {}] as const)
   const names = new Set(entries.map(([name]) => name))
-  const services = entries.map(([name, body]) => readService(name, body))
+  const services = entries.map(([name, body]) => readService(name, body, serviceLines.get(name) ?? 1))
 
   const links: Link[] = []
   const missing: { from: string; to: string }[] = []
@@ -57,12 +68,13 @@ export function parseCompose(source: string): ParseResult {
   return { ok: true, stack: { services, links, missing } }
 }
 
-function readService(name: string, body: Dict): Service {
+function readService(name: string, body: Dict, line: number): Service {
   const image = body.image ? asText(body.image) : undefined
   const command = body.command ? asList(body.command).map(asText).join(' ') : undefined
   const healthcheck = body.healthcheck
   return {
     name,
+    line,
     image,
     command,
     kind: detectKind(name, image, command),

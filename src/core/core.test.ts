@@ -20,6 +20,11 @@ describe('parseCompose', () => {
     expect(links.map((l) => `${l.from}>${l.to}`)).toEqual(['backend>db', 'backend>redis', 'worker>db', 'worker>redis'])
   })
 
+  it('records the line where each service starts', () => {
+    const search = stackOf(EXAMPLES[2].source).services.find((s) => s.name === 'search')
+    expect(search?.line).toBe(39)
+  })
+
   it('detects links from addresses in settings', () => {
     const { links } = stackOf(EXAMPLES[2].source)
     const detected = links.filter((l) => l.source === 'detected').map((l) => `${l.from}>${l.to}`)
@@ -33,7 +38,7 @@ describe('parseCompose', () => {
 
   it('reports the line of a YAML mistake', () => {
     const result = parseCompose('services:\n  a:\n    image: "redis\n')
-    expect(result.ok).toBe(false)
+    expect(result).toMatchObject({ ok: false, line: 4 })
   })
 
   it.each(['', 'hello', 'services:', '- a', 'services: {}'])('explains when there are no services: %j', (source) => {
